@@ -1,0 +1,59 @@
+/* ==========================================================================
+   1. DESIGN TOKENS — Word Farm 2.5D React Portal (narutovsbleach frame)
+   ========================================================================== */
+:root {
+  /* Brand & RPG Palette */
+  --gold: #f1c40f;
+  --gold-dark: #b7950b;
+  --gold-soft: #fff8db;
+  --gold-glow: rgba(241, 196, 15, 0.28);
+
+  --green: #27ae60;
+  --green-dark: #1e8449;
+  --green-soft: #eafaf1;
+
+  --brand-cyan: #7fdbff;
+  --red-hot: #e74c3c;
+  --red-damage: #ff4757;
+  --blue-mana: #3498db;
+  --purple-magic: #8e44ad;
+
+  /* Portal Surface & Neutral Palette (Light Portal Frame like narutovsbleach.com) */
+  --bg-portal: #f4f6f9;
+  --bg-card: #ffffff;
+  --bg-subtle: #edf1f5;
+  --bg-navbar: #212529;
+  --bg-footer: #1b1f23;
+  --bg-canvas: #0c100c;
+
+  /* Text Colors */
+  --text-heading: #1c252c;
+  --text-body: #3d4852;
+  --text-muted: #6c757d;
+  --text-on-dark: #f8f9fa;
+  --text-nav: #dee2e6;
+
+  /* Borders & Shadows */
+  --border-light: #dee2e6;
+  --border-hover: #27ae60;
+  --shadow-sm: 0 2px 8px rgba(16, 24, 40, 0.06);
+  --shadow-md: 0 6px 20px rgba(16, 24, 40, 0.1);
+  --shadow-canvas: 0 8px 28px rgba(12, 16, 12, 0.24);
+  --shadow-floating: 0 6px 18px rgba(0, 0, 0, 0.42);
+
+  /* Layout & Spacing */
+  --navbar-height: 58px;
+  --container-max: 1200px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Typography */
+  --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-mono: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+
+  /* Transitions */
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

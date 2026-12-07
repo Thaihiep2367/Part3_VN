@@ -1,0 +1,3348 @@
+{
+  "schema_version": 2,
+  "runner": "meowa.py",
+  "api_version": "v2",
+  "default_routes": {
+    "animation": "frame_animation_new"
+  },
+  "recovery_commands": {
+    "poll": "poll",
+    "wait": "wait",
+    "cancel": "cancel",
+    "list": "jobs",
+    "quote": "quote",
+    "pricing": "pricing",
+    "upload": "upload",
+    "asset_from_output": "asset-from-output"
+  },
+  "policy": "Public Skill product parameters mirror the selectable web product parameters. Secrets, endpoints, project identity, recovery controls, and debug/provider internals are excluded.",
+  "local_tools": {
+    "complex_pattern_split": {
+      "script": "scripts/split-components.py",
+      "web_sources": [
+        "services/imageComponentSplitService.ts:analyzeImageComponents",
+        "components/Workspace.tsx:splitImageComponentsToCanvas"
+      ],
+      "parameters": {
+        "alpha_threshold": {
+          "flag": "--alpha-threshold",
+          "default": 8
+        },
+        "background_tolerance": {
+          "flag": "--background-tolerance",
+          "default": 8
+        },
+        "connectivity": {
+          "flag": "--connectivity",
+          "default": 8,
+          "choices": [
+            4,
+            8
+          ]
+        },
+        "min_component_area": {
+          "flag": "--min-component-area",
+          "default": 16
+        },
+        "padding_px": {
+          "flag": "--padding-px",
+          "default": 0
+        },
+        "merge_contained_fragments": {
+          "flag": "--no-merge-contained-fragments",
+          "default": true
+        },
+        "fragment_max_area": {
+          "flag": "--fragment-max-area",
+          "default": 256
+        },
+        "fragment_max_area_ratio": {
+          "flag": "--fragment-max-area-ratio",
+          "default": 0.02
+        }
+      }
+    },
+    "palette_remap": {
+      "script": "scripts/palette-remap.py",
+      "palettes": "assets/game_palettes.json",
+      "web_sources": [
+        "utils/paletteRemap.ts:remapImageToPalette",
+        "components/PaletteRemapControl.tsx",
+        "components/pixel-editor/PixelEditorApp.jsx:applyPaletteRemap"
+      ],
+      "parameters": {
+        "palette": {
+          "flag": "--palette"
+        },
+        "preset": {
+          "flag": "--preset",
+          "default": "balanced",
+          "choices": [
+            "balanced",
+            "keep_detail",
+            "clean",
+            "dither"
+          ]
+        },
+        "smoothness": {
+          "flag": "--smoothness",
+          "default": 1.0
+        },
+        "denoise": {
+          "flag": "--denoise",
+          "default": 0.5
+        },
+        "detail": {
+          "flag": "--detail",
+          "default": 0.5
+        },
+        "color_metric": {
+          "flag": "--color-metric",
+          "default": "ciede2000",
+          "choices": [
+            "ciede2000",
+            "oklab"
+          ]
+        },
+        "dither_strength": {
+          "flag": "--dither-strength",
+          "default": 0.28
+        }
+      },
+      "presets": {
+        "balanced": {
+          "mode": "smooth_error",
+          "smoothness": 1.0,
+          "denoise": 0.5,
+          "detail": 0.5,
+          "color_metric": "ciede2000",
+          "dither_strength": 0.28
+        },
+        "keep_detail": {
+          "mode": "smooth_error",
+          "smoothness": 0.7,
+          "denoise": 0.5,
+          "detail": 1.0,
+          "color_metric": "ciede2000",
+          "dither_strength": 0.28
+        },
+        "clean": {
+          "mode": "smooth_error",
+          "smoothness": 2.0,
+          "denoise": 1.0,
+          "detail": 0.0,
+          "color_metric": "ciede2000",
+          "dither_strength": 0.28
+        },
+        "dither": {
+          "mode": "ramp_dither",
+          "smoothness": 1.0,
+          "denoise": 0.5,
+          "detail": 0.5,
+          "color_metric": "ciede2000",
+          "dither_strength": 0.28
+        }
+      }
+    },
+    "normal_map": {
+      "script": "scripts/normal-map.py",
+      "web_sources": [
+        "components/NormalMapGenerator.tsx"
+      ],
+      "parameters": {
+        "preset": {
+          "flag": "--preset",
+          "default": "default"
+        },
+        "strength": {
+          "flag": "--strength",
+          "default": 2.0
+        }
+      }
+    },
+    "map_preview": {
+      "script": "scripts/map-preview.py",
+      "web_sources": [
+        "components/IsometricMapPreview.tsx",
+        "components/SideScrollingMapPreview.tsx"
+      ],
+      "parameters": {
+        "mode": {
+          "flag": "--mode",
+          "choices": [
+            "isometric",
+            "hex",
+            "hd-isometric",
+            "hd-hex-isometric",
+            "dual-grid",
+            "dual-grid-pro",
+            "iso-dual-grid",
+            "side-scrolling"
+          ]
+        },
+        "export_html": {
+          "flag": "--export-html"
+        }
+      }
+    },
+    "sfx_synth": {
+      "script": "sfx/cli.mjs",
+      "catalog": "sfx/catalog.json",
+      "web_sources": [
+        "services/sfxSynth.ts"
+      ]
+    },
+    "vfx_studio": {
+      "script": "vfx/cli.cjs",
+      "web_sources": [
+        "components/vfx/"
+      ]
+    }
+  },
+  "features": {
+    "tileset_template": {
+      "command": "maps flat-tileset",
+      "web_sources": [
+        "types.ts:TilesetTemplate",
+        "components/SettingsPanel.tsx",
+        "services/textureGenService.ts:runTileset"
+      ],
+      "parameters": {
+        "tileset_template": {
+          "flag": "--template",
+          "default": "dual_grid_15",
+          "default_by_tile_size": {
+            "32": "dual_grid_15_32px",
+            "64": "dual_grid_15"
+          },
+          "choices": [
+            "dual_grid_15",
+            "dual_grid_15_32px",
+            "tile-15",
+            "dual_grid_pro"
+          ],
+          "request_field": "template_id"
+        }
+      },
+      "endpoint": "/api/v2/maps/flat-tileset"
+    },
+    "game_development_create": {
+      "command": "game-dev create",
+      "web_sources": [
+        "components/GameLibraryPage.tsx",
+        "services/gameDevelopmentService.ts:ensureGameProject"
+      ],
+      "parameters": {
+        "initial_prompt": {
+          "flag": "--prompt",
+          "required": true,
+          "request_field": "initial_prompt",
+          "max_length": 8000
+        }
+      },
+      "derived_fields": {
+        "title": "first trimmed prompt line, first 40 Unicode characters"
+      },
+      "endpoint": "/api/v2/game-dev/projects"
+    },
+    "game_development": {
+      "command": "game-dev run",
+      "web_sources": [
+        "components/GameDevelopmentPage.tsx",
+        "services/gameDevelopmentService.ts",
+        "components/GamePublicationPanel.tsx"
+      ],
+      "parameters": {
+        "prompt": {
+          "flag": "--prompt",
+          "required": true,
+          "request_field": "prompt",
+          "max_length": 8000
+        }
+      },
+      "equivalent_commands": {
+        "capabilities": "game-dev capabilities",
+        "open": "game-dev open",
+        "read": "game-dev read",
+        "cancel": "game-dev cancel",
+        "preview": "game-dev preview",
+        "export": "game-dev export",
+        "publication": "game-dev publication",
+        "publish": "game-dev publish",
+        "unpublish": "game-dev unpublish",
+        "assets": "game-dev assets",
+        "import": "game-dev import-asset",
+        "list": "game-dev list"
+      },
+      "publication_identity": {
+        "publish": [
+          "revision",
+          "generation",
+          "build_id"
+        ],
+        "unpublish": [
+          "revision",
+          "generation"
+        ]
+      },
+      "replay_default": 0,
+      "library": {
+        "web_sources": [
+          "components/GameLibraryPage.tsx",
+          "services/gameDevelopmentService.ts:listGameProjects"
+        ],
+        "parameters": {
+          "q": {
+            "flag": "--q",
+            "request_field": "q",
+            "default": "",
+            "max_length": 512
+          },
+          "limit": {
+            "flag": "--limit",
+            "request_field": "limit",
+            "default": 24,
+            "minimum": 1,
+            "maximum": 24
+          },
+          "offset": {
+            "flag": "--offset",
+            "request_field": "offset",
+            "default": 0,
+            "minimum": 0
+          }
+        }
+      },
+      "endpoint": "/api/v2/game-dev/projects/{project_id}/turns"
+    },
+    "game_development_import": {
+      "command": "game-dev import-asset",
+      "read_command": "game-dev assets",
+      "web_sources": [
+        "components/GameAssetsPanel.tsx",
+        "services/gameDevelopmentService.ts:gameAssetsRequest"
+      ],
+      "parameters": {
+        "source_url": {
+          "flag": "--source-url",
+          "required": true,
+          "request_field": "source_url",
+          "max_length": 2048
+        }
+      },
+      "media_types": [
+        "image/png",
+        "image/jpeg",
+        "image/gif",
+        "image/webp"
+      ],
+      "file_limit_bytes": 8388608,
+      "project_limit_bytes": 16777216,
+      "project_limit_files": 64,
+      "endpoint": "/api/v2/game-dev/projects/{project_id}/assets"
+    },
+    "media_storage": {
+      "command": "account media-storage-set",
+      "read_command": "account media-storage-get",
+      "web_sources": [
+        "components/MediaStorageSelector.tsx",
+        "services/authService.ts:updateMediaStorageSite"
+      ],
+      "parameters": {
+        "media_storage_site": {
+          "flag": "--media-storage-site",
+          "default": "auto",
+          "choices": [
+            "auto",
+            "domestic",
+            "overseas"
+          ],
+          "request_field": "media_storage_site"
+        }
+      },
+      "endpoint": "/api/v2/account/media-storage"
+    },
+    "general_nano_banana": {
+      "command": "image generate",
+      "command_args": [
+        "--model",
+        "nano-banana"
+      ],
+      "web_sources": [
+        "types.ts:GenerationSettings",
+        "components/SettingsPanel.tsx"
+      ],
+      "parameters": {
+        "generation_model": {
+          "flag": "--model",
+          "default": "image-2.5",
+          "choices": [
+            "nano-banana",
+            "image-2.5",
+            "image-2.6"
+          ],
+          "request_field": "model"
+        },
+        "resolution": {
+          "flag": "--resolution",
+          "default": "1K",
+          "choices": [
+            "1K",
+            "2K",
+            "4K"
+          ],
+          "request_field": "resolution"
+        },
+        "aspect_ratio": {
+          "flag": "--aspect-ratio",
+          "default": "1:1",
+          "choices": [
+            "1:1",
+            "3:4",
+            "4:3",
+            "2:3",
+            "3:2",
+            "4:5",
+            "5:4",
+            "9:16",
+            "16:9",
+            "1:4",
+            "4:1",
+            "1:8",
+            "8:1"
+          ],
+          "request_field": "aspect_ratio"
+        }
+      },
+      "endpoint": "/api/v2/general-image/generate"
+    },
+    "general_image2_5": {
+      "command": "image generate",
+      "command_args": [
+        "--model",
+        "image-2.5"
+      ],
+      "web_sources": [
+        "types.ts:GenerationSettings",
+        "components/SettingsPanel.tsx"
+      ],
+      "parameters": {
+        "generation_model": {
+          "flag": "--model",
+          "default": "image-2.5",
+          "choices": [
+            "nano-banana",
+            "image-2.5",
+            "image-2.6"
+          ],
+          "request_field": "model"
+        },
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": "none",
+          "choices": [
+            "none",
+            "standard"
+          ],
+          "request_field": "remove_bg_method"
+        },
+        "quality": {
+          "flag": "--quality",
+          "default": "standard",
+          "choices": [
+            "standard",
+            "detailed",
+            "ultimate"
+          ],
+          "request_field": "quality"
+        },
+        "resolution": {
+          "flag": "--resolution",
+          "default": "1K",
+          "choices": [
+            "1K",
+            "2K",
+            "4K"
+          ],
+          "request_field": "resolution"
+        },
+        "aspect_ratio": {
+          "flag": "--aspect-ratio",
+          "default": "1:1",
+          "choices": [
+            "1:1",
+            "3:4",
+            "4:3",
+            "9:16",
+            "16:9"
+          ],
+          "request_field": "aspect_ratio"
+        }
+      },
+      "endpoint": "/api/v2/general-image/generate"
+    },
+    "image_edit": {
+      "command": "tools edit",
+      "recovery_command": "poll",
+      "recovery_workflow_id": "image_edit",
+      "web_sources": [
+        "types.ts:ImageEditOptions",
+        "components/InfiniteCanvas.tsx",
+        "services/imageEditService.ts"
+      ],
+      "parameters": {
+        "mode": {
+          "flag": "--style-mode",
+          "default": "pixel",
+          "choices": [
+            "pixel",
+            "hd"
+          ],
+          "request_field": "style_mode"
+        },
+        "generation_model": {
+          "flag": "--model",
+          "default": "nano-banana",
+          "choices": [
+            "nano-banana",
+            "image-2.5",
+            "image-2.6"
+          ],
+          "request_field": "model",
+          "defaults_by_mode": {
+            "pixel": "nano-banana",
+            "hd": "image-2.5"
+          }
+        },
+        "quality": {
+          "flag": "--quality",
+          "default": "standard",
+          "choices": [
+            "standard",
+            "detailed",
+            "ultimate"
+          ],
+          "request_field": "quality"
+        },
+        "resolution": {
+          "flag": "--resolution",
+          "default": "1K",
+          "choices": [
+            "1K",
+            "2K"
+          ],
+          "request_field": "resolution",
+          "defaults_by_mode": {
+            "pixel": "1K",
+            "hd": "2K"
+          }
+        },
+        "strict": {
+          "flag": "--strict",
+          "default": false,
+          "request_field": "strict"
+        },
+        "regional_pixelation": {
+          "flag": "--regional-pixelation",
+          "default": false,
+          "request_field": "pixelation_method"
+        },
+        "multi_pixelation": {
+          "flag": "--multi-pixelation",
+          "default": false,
+          "request_field": "multi_pixelation"
+        },
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": "standard",
+          "choices": [
+            "none",
+            "standard",
+            "advanced"
+          ],
+          "unavailable_choices": {
+            "image-2.5": [
+              "advanced"
+            ],
+            "image-2.6": [
+              "advanced"
+            ]
+          },
+          "request_field": "remove_bg_method"
+        },
+        "aspect_ratio": {
+          "flag": "--aspect-ratio",
+          "default": "auto",
+          "choices": [
+            "auto",
+            "1:1",
+            "3:4",
+            "4:3",
+            "9:16",
+            "16:9"
+          ],
+          "request_field": "aspect_ratio"
+        },
+        "region_markup": {
+          "flag": "--region-markup",
+          "request_field": "region_markup"
+        },
+        "reference_markups": {
+          "flag": "--reference-markups",
+          "request_field": "reference_markups"
+        }
+      },
+      "endpoint": "/api/v2/tools/image-edit"
+    },
+    "remove_background": {
+      "command": "tools remove-bg",
+      "recovery_command": "poll",
+      "recovery_workflow_id": "remove_background",
+      "web_sources": [
+        "types.ts:RemoveBackgroundOptions",
+        "components/InfiniteCanvas.tsx",
+        "components/Workspace.tsx"
+      ],
+      "parameters": {
+        "preserve_translucency": {
+          "flag": "--preserve-translucency",
+          "default": false,
+          "request_field": "preserve_translucency",
+          "available_when": "Pixel removal"
+        },
+        "mode": {
+          "flag": "--style-mode",
+          "default": "hd",
+          "choices": [
+            "pixel",
+            "hd"
+          ],
+          "request_field": "style_mode"
+        },
+        "quality": {
+          "flag": "--remove-bg",
+          "default": "advanced",
+          "conditional_default": {
+            "pixel": "standard",
+            "hd": "advanced"
+          },
+          "choices": [
+            "standard",
+            "advanced"
+          ],
+          "request_field": "remove_bg_method"
+        },
+        "source_background_color": {
+          "flag": "--bg-color",
+          "default": "#ffffff",
+          "request_field": "background_color"
+        },
+        "remove_bg_batch_size": {
+          "flag": "--remove-bg-batch-size",
+          "default": 16,
+          "choices": [
+            2,
+            4,
+            8,
+            16
+          ],
+          "request_field": "remove_bg_batch_size",
+          "available_when": "animated input except Pixel advanced"
+        }
+      },
+      "endpoint": "/api/v2/tools/remove-background"
+    },
+    "animation_edit": {
+      "command": "anim frame-edit",
+      "recovery_command": "poll",
+      "recovery_workflow_id": "frames_edit",
+      "web_sources": [
+        "types.ts:FramesEditOptions",
+        "components/InfiniteCanvas.tsx",
+        "services/framesEditService.ts"
+      ],
+      "parameters": {
+        "mode": {
+          "flag": "--style-mode",
+          "default": "pixel",
+          "choices": [
+            "pixel",
+            "hd"
+          ],
+          "request_field": "style_mode"
+        },
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": "advanced",
+          "choices": [
+            "none",
+            "standard",
+            "advanced"
+          ],
+          "request_field": "remove_bg_method"
+        }
+      },
+      "endpoint": "/api/v2/animations/frame-edit"
+    },
+    "asset_clone": {
+      "command": "tools clone",
+      "recovery_command": "poll",
+      "recovery_workflow_id": "asset_clone",
+      "prompt_command": "tools clone-prompt",
+      "prompt_parameters": [
+        "prompt",
+        "clone_count"
+      ],
+      "web_sources": [
+        "components/AssetCloneDialog.tsx",
+        "services/assetCloneService.ts"
+      ],
+      "parameters": {
+        "prompt": {
+          "flag": "--prompt",
+          "default": "参考图 1 的布局，生成1 个不同外观的美术资产，保持美术风格一致。",
+          "default_count_field": "clone_count",
+          "request_field": "prompt"
+        },
+        "skip_prompt_optimization": {
+          "flag": "--skip-prompt-optimization",
+          "default": true,
+          "request_field": "skip_prompt_optimization"
+        },
+        "clone_count": {
+          "flag": "--count",
+          "default": 1,
+          "choices": [
+            1,
+            4,
+            9,
+            16,
+            25,
+            36
+          ],
+          "request_field": "count"
+        },
+        "mode": {
+          "flag": "--style-mode",
+          "default": "pixel",
+          "choices": [
+            "pixel",
+            "hd"
+          ],
+          "request_field": "style_mode"
+        },
+        "generation_model": {
+          "flag": "--model",
+          "default": "image-2.5",
+          "choices": [
+            "nano-banana",
+            "image-2.5",
+            "image-2.6"
+          ],
+          "request_field": "model",
+          "defaults_by_mode": {
+            "pixel": "image-2.5",
+            "hd": "image-2.5"
+          }
+        },
+        "quality": {
+          "flag": "--quality",
+          "default": "detailed",
+          "choices": [
+            "standard",
+            "detailed",
+            "ultimate"
+          ],
+          "request_field": "quality"
+        },
+        "resolution": {
+          "flag": "--resolution",
+          "default": "1K",
+          "choices": [
+            "1K",
+            "2K"
+          ],
+          "request_field": "resolution",
+          "defaults_by_mode": {
+            "pixel": "1K",
+            "hd": "1K"
+          }
+        },
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": "standard",
+          "choices": [
+            "none",
+            "standard"
+          ],
+          "request_field": "remove_bg_method",
+          "defaults_by_model": {
+            "nano-banana": "none",
+            "image-2.5": "standard",
+            "image-2.6": "standard"
+          }
+        },
+        "cell_width": {
+          "flag": "--cell-width",
+          "request_field": "cell_width"
+        },
+        "cell_height": {
+          "flag": "--cell-height",
+          "request_field": "cell_height"
+        },
+        "fit_mode": {
+          "flag": "--fit-mode",
+          "default": "pad",
+          "choices": [
+            "pad",
+            "crop"
+          ],
+          "request_field": "fit_mode"
+        }
+      },
+      "endpoint": "/api/v2/tools/asset-clone"
+    },
+    "one_click_upgrade": {
+      "command": "tools upgrade",
+      "recovery_command": "poll",
+      "recovery_workflow_id": "one_click_upgrade",
+      "web_sources": [
+        "components/InfiniteCanvas.tsx",
+        "services/oneClickUpgradeService.ts"
+      ],
+      "parameters": {
+        "mode": {
+          "flag": "--style-mode",
+          "default": "pixel",
+          "choices": [
+            "pixel",
+            "hd"
+          ],
+          "request_field": "style_mode"
+        },
+        "generation_model": {
+          "flag": "--model",
+          "default": "nano-banana",
+          "conditional_default": {
+            "pixel": "nano-banana",
+            "hd": "image-2.5"
+          },
+          "choices": [
+            "nano-banana",
+            "image-2.5"
+          ],
+          "request_field": "model"
+        },
+        "quality": {
+          "flag": "--quality",
+          "default": "standard",
+          "choices": [
+            "standard",
+            "detailed",
+            "ultimate"
+          ],
+          "request_field": "quality"
+        },
+        "resolution": {
+          "flag": "--resolution",
+          "default": "1K",
+          "conditional_default": {
+            "pixel": "1K",
+            "hd": "2K"
+          },
+          "choices": [
+            "1K",
+            "2K"
+          ],
+          "request_field": "resolution"
+        },
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": "none",
+          "choices": [
+            "none",
+            "standard",
+            "advanced"
+          ],
+          "request_field": "remove_bg_method"
+        }
+      },
+      "endpoint": "/api/v2/tools/asset-upgrade"
+    },
+    "custom_size_pixel": {
+      "command": "pixel exact-size",
+      "recovery_command": "poll",
+      "recovery_workflow_id": "one_click_pixelate",
+      "web_sources": [
+        "types.ts:PixelGenerationSettings",
+        "services/oneClickPixelateService.ts"
+      ],
+      "parameters": {
+        "width": {
+          "flag": "--width",
+          "request_field": "width"
+        },
+        "height": {
+          "flag": "--height",
+          "request_field": "height"
+        },
+        "content_mode": {
+          "flag": "--content-mode",
+          "default": "portrait",
+          "choices": [
+            "portrait",
+            "illustration",
+            "asset_pack",
+            "other"
+          ],
+          "request_field": "content_mode"
+        },
+        "generation_model": {
+          "flag": "--model",
+          "default": "nano-banana",
+          "choices": [
+            "nano-banana",
+            "image-2.5"
+          ],
+          "request_field": "model"
+        },
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": "none",
+          "choices": [
+            "none",
+            "standard",
+            "advanced"
+          ],
+          "request_field": "remove_bg_method"
+        },
+        "fill_canvas": {
+          "flag": "--fill-canvas",
+          "default": true,
+          "request_field": "fill_canvas"
+        },
+        "strong_pixelation": {
+          "flag": "--strong-mode",
+          "default": false,
+          "request_field": "strong_mode"
+        }
+      },
+      "endpoint": "/api/v2/pixel/exact-size-generate"
+    },
+    "pixel_universal": {
+      "command": "pixel general",
+      "web_sources": [
+        "types.ts:PixelGenerationSettings",
+        "utils/pixelGenGeneral.ts",
+        "services/pixelGenService.ts"
+      ],
+      "parameters": {
+        "aspect_ratio": {
+          "flag": "--aspect-ratio",
+          "default": "4:3",
+          "choices": [
+            "4:3",
+            "3:4",
+            "2:1",
+            "1:2",
+            "2:3",
+            "3:2"
+          ],
+          "request_field": "aspect_ratio"
+        },
+        "view": {
+          "flag": "--view",
+          "default": "standard",
+          "choices": [
+            "standard",
+            "top-down"
+          ],
+          "request_field": "view"
+        },
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": "none",
+          "choices": [
+            "none",
+            "standard",
+            "advanced"
+          ],
+          "request_field": "remove_bg_method"
+        }
+      },
+      "endpoint": "/api/v2/pixel/general-generate"
+    },
+    "pixel_preset": {
+      "command": "pixel template-generate",
+      "web_sources": [
+        "types.ts:PixelGenerationSettings",
+        "components/SettingsPanel.tsx",
+        "services/pixelGenService.ts"
+      ],
+      "parameters": {
+        "direction": {
+          "flag": "--direction",
+          "default": "",
+          "request_field": "template_config.direction"
+        },
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": null,
+          "template_default": {
+            "standard": "advanced",
+            "large": "none"
+          },
+          "choices": [
+            "none",
+            "standard",
+            "advanced"
+          ],
+          "request_field": "template_config.remove_bg_method"
+        }
+      },
+      "endpoint": "/api/v2/pixel/template-generate"
+    },
+    "pixel_asset_pack": {
+      "command": "pixel asset-pack",
+      "web_sources": [
+        "types.ts:PixelGenerationSettings",
+        "components/SettingsPanel.tsx",
+        "services/pixelGenService.ts"
+      ],
+      "parameters": {
+        "viewpoint": {
+          "flag": "--view",
+          "default": "top-down",
+          "choices": [
+            "top-down",
+            "isometric"
+          ],
+          "request_field": "view"
+        },
+        "resolution": {
+          "flag": "--resolution",
+          "default": "1K",
+          "choices": [
+            "1K",
+            "2K"
+          ],
+          "request_field": "resolution",
+          "skill_multipart_field": "template_config.resolution"
+        },
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": "none",
+          "choices": [
+            "none",
+            "standard"
+          ],
+          "request_field": "remove_bg_method"
+        }
+      },
+      "endpoint": "/api/v2/pixel/asset-pack"
+    },
+    "pixel_character_reskin": {
+      "command": "pixel reskin",
+      "web_sources": [
+        "components/SettingsPanel.tsx",
+        "components/Workspace.tsx",
+        "services/customWorkflowService.ts"
+      ],
+      "parameters": {
+        "template_id": {
+          "flag": "--template",
+          "default": "wuxia_01",
+          "request_field": "template_id"
+        },
+        "reference_image": {
+          "flag": "--source",
+          "request_field": "source_asset_id"
+        },
+        "prompt": {
+          "flag": "--prompt",
+          "default": "",
+          "request_field": "prompt"
+        },
+        "resolution": {
+          "flag": "--resolution",
+          "default": "1K",
+          "choices": [
+            "1K",
+            "2K"
+          ],
+          "request_field": "resolution"
+        },
+        "background_color": {
+          "flag": "--bg-color",
+          "default": "green",
+          "choices": [
+            "white",
+            "green",
+            "magenta"
+          ],
+          "request_field": "background_color"
+        },
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": "none",
+          "choices": [
+            "none",
+            "standard"
+          ],
+          "request_field": "remove_bg_method"
+        }
+      },
+      "endpoint": "/api/v2/pixel/character-reskin/template-generate"
+    },
+    "large_pixel_preset": {
+      "command": "pixel template-generate",
+      "web_sources": [
+        "types.ts:PixelGenerationSettings",
+        "components/SettingsPanel.tsx",
+        "services/pixelGenService.ts"
+      ],
+      "parameters": {
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": "none",
+          "choices": [
+            "none",
+            "standard"
+          ],
+          "request_field": "template_config.remove_bg_method"
+        }
+      },
+      "endpoint": "/api/v2/pixel/template-generate"
+    },
+    "hd_preset": {
+      "command": "hd template-generate",
+      "web_sources": [
+        "types.ts:PixelGenerationSettings",
+        "components/SettingsPanel.tsx",
+        "services/hdGenService.ts"
+      ],
+      "parameters": {
+        "direction": {
+          "flag": "--direction",
+          "default": "",
+          "request_field": "template_config.direction"
+        },
+        "generation_model": {
+          "flag": "--model",
+          "default": "image-2.5",
+          "choices": [
+            "nano-banana",
+            "image-2.5",
+            "image-2.6"
+          ],
+          "request_field": "model"
+        },
+        "hd_mode": {
+          "flag": "--hd-mode",
+          "default": "v2",
+          "choices": [
+            "v2",
+            "v1"
+          ],
+          "request_field": "hd_mode"
+        },
+        "quality": {
+          "flag": "--quality",
+          "default": "standard",
+          "choices": [
+            "standard",
+            "detailed",
+            "ultimate"
+          ],
+          "request_field": "quality"
+        },
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": "standard",
+          "choices": [
+            "none",
+            "standard",
+            "advanced"
+          ],
+          "request_field": "remove_bg_method",
+          "available_when": "image-2.5: none or standard (free); other models: none, standard, advanced"
+        },
+        "resolution": {
+          "flag": "--resolution",
+          "default": "1K",
+          "choices": [
+            "1K",
+            "2K"
+          ],
+          "request_field": "resolution"
+        }
+      },
+      "endpoint": "/api/v2/hd/template-generate"
+    },
+    "smart_ui_split": {
+      "command": "ui smart-split",
+      "web_sources": [
+        "services/uiGenService.ts",
+        "components/SettingsPanel.tsx",
+        "utils/uiAgentCredits.ts"
+      ],
+      "parameters": {
+        "reference_image": {
+          "flag": "--source",
+          "request_field": "source_asset_id"
+        },
+        "generation_model": {
+          "flag": "--model",
+          "request_field": "model",
+          "default": "default",
+          "choices": [
+            "default",
+            "image-2.5",
+            "image-2.6",
+            "nano-banana"
+          ]
+        },
+        "quality": {
+          "flag": "--quality",
+          "request_field": "quality",
+          "default": "detailed",
+          "choices": [
+            "standard",
+            "detailed",
+            "ultimate"
+          ]
+        },
+        "resolution": {
+          "flag": "--resolution",
+          "request_field": "resolution",
+          "default": "1K",
+          "choices": [
+            "1K",
+            "2K"
+          ]
+        },
+        "max_calls": {
+          "flag": "--max-calls",
+          "default": 6,
+          "choices": [
+            4,
+            6,
+            8
+          ],
+          "request_field": "max_calls"
+        }
+      },
+      "endpoint": "/api/v2/ui/smart-split"
+    },
+    "ui_agent": {
+      "command": "ui generate",
+      "web_sources": [
+        "types.ts:UiAgentGenerationSettings",
+        "components/SettingsPanel.tsx",
+        "services/uiGenService.ts"
+      ],
+      "parameters": {
+        "mode": {
+          "flag": "--mode",
+          "default": "generate",
+          "choices": [
+            "generate",
+            "extract",
+            "precise"
+          ],
+          "request_field": "generation_mode"
+        },
+        "generation_model": {
+          "flag": "--model",
+          "default": "image-2.5",
+          "choices": [
+            "nano-banana",
+            "image-2.5",
+            "image-2.6"
+          ],
+          "request_field": "model"
+        },
+        "quality": {
+          "flag": "--quality",
+          "default": "standard",
+          "conditional_default": {
+            "nano-banana": "detailed",
+            "image-2.5": "standard",
+            "image-2.6": "standard"
+          },
+          "choices": [
+            "standard",
+            "detailed",
+            "ultimate"
+          ],
+          "request_field": "quality"
+        },
+        "resolution": {
+          "flag": "--resolution",
+          "default": "2K",
+          "choices": [
+            "1K",
+            "2K"
+          ],
+          "request_field": "resolution"
+        },
+        "aspect_ratio": {
+          "flag": "--aspect-ratio",
+          "default": "1:1",
+          "choices": [
+            "4:3",
+            "3:4",
+            "16:9",
+            "9:16",
+            "1:1"
+          ],
+          "request_field": "aspect_ratio"
+        },
+        "background_color": {
+          "flag": "--bg-color",
+          "default": "#cccccc",
+          "choices": [
+            "#000000",
+            "#ffffff",
+            "#cccccc",
+            "#808080",
+            "#333333"
+          ],
+          "request_field": "background_color"
+        },
+        "remove_background": {
+          "flag": "--remove-bg",
+          "default": "standard",
+          "request_field": "remove_bg_method",
+          "choices": [
+            "none",
+            "standard",
+            "advanced"
+          ]
+        },
+        "split_components": {
+          "flag": "--split-components",
+          "default": true,
+          "request_field": "split_components"
+        }
+      },
+      "endpoint": "/api/v2/ui/generate"
+    },
+    "spine_agent": {
+      "command": "spine generate",
+      "web_sources": [
+        "types.ts:SpineGenerationSettings",
+        "components/SettingsPanel.tsx",
+        "services/spineAgentService.ts"
+      ],
+      "parameters": {
+        "template_name": {
+          "flag": "--template",
+          "default": "character_template_2head_celestial_librarian",
+          "choices": [
+            "character_template_slim",
+            "character_template_2head_celestial_librarian",
+            "character_template_2head_moon_jellyfish_cartographer",
+            "character_template_2head_clockwork_orchard_warden",
+            "character_template_2head_desert_glassblower_alchemist",
+            "character_template_2head_deep_sea_choir_conductor"
+          ],
+          "request_field": "template_id"
+        },
+        "generation_model": {
+          "flag": "--model",
+          "default": "image-2.5",
+          "choices": [
+            "image-2.5",
+            "image-2.6",
+            "nano-banana"
+          ],
+          "availability": "Two-head templates: image-2.5/image-2.6; character_template_slim: image-2.5/nano-banana",
+          "request_field": "model"
+        },
+        "export_resolution": {
+          "flag": "--resolution",
+          "default": "2K",
+          "choices": [
+            "1K",
+            "2K",
+            "4K"
+          ],
+          "request_field": "resolution"
+        },
+        "quality": {
+          "flag": "--quality",
+          "default": "detailed",
+          "choices": [
+            "standard",
+            "detailed",
+            "ultimate"
+          ],
+          "request_field": "quality"
+        },
+        "weapon": {
+          "flag": "--weapon",
+          "default": "auto",
+          "choices": [
+            "auto",
+            "yes",
+            "no"
+          ],
+          "request_field": "weapon_mode"
+        },
+        "hair": {
+          "flag": "--hair",
+          "default": "auto",
+          "choices": [
+            "auto",
+            "short_hair",
+            "long_hair",
+            "twin_tail",
+            "single_ponytail"
+          ],
+          "request_field": "hair_type"
+        },
+        "outfit": {
+          "flag": "--outfit",
+          "default": "auto",
+          "choices": [
+            "auto",
+            "pants",
+            "short_skirt",
+            "long_skirt"
+          ],
+          "request_field": "outfit_type"
+        }
+      },
+      "endpoint": "/api/v2/spine/template-generate"
+    },
+    "spine_part_edit": {
+      "command": "spine part-edit",
+      "web_sources": [
+        "components/spine-editor/SpineAtlasEditor.tsx",
+        "components/InputArea.tsx",
+        "components/SettingsPanel.tsx",
+        "services/spineAgentService.ts"
+      ],
+      "parameters": {
+        "source_spine_package": {
+          "flag": "--source",
+          "request_field": "source_asset_id"
+        },
+        "display_name": {
+          "flag": "--display-name",
+          "default": "Spine",
+          "request_field": "display_name"
+        },
+        "reference_image": {
+          "flag": "--ref",
+          "default": "",
+          "request_field": "reference_asset_ids"
+        },
+        "generation_model": {
+          "flag": "--model",
+          "default": "nano-banana",
+          "choices": [
+            "nano-banana",
+            "image-2.5"
+          ],
+          "request_field": "model"
+        },
+        "resolution": {
+          "flag": "--resolution",
+          "default": "1K",
+          "choices": [
+            "1K",
+            "2K"
+          ],
+          "request_field": "resolution"
+        },
+        "quality": {
+          "flag": "--quality",
+          "default": "standard",
+          "choices": [
+            "standard",
+            "detailed",
+            "ultimate"
+          ],
+          "request_field": "quality"
+        },
+        "selected_parts": {
+          "flag": "--selected-parts",
+          "required": true,
+          "request_field": "selected_parts"
+        }
+      },
+      "endpoint": "/api/v2/spine/part-edit"
+    },
+    "spine_part_replace": {
+      "command": "spine part-replace",
+      "web_sources": [
+        "components/spine-editor/SpineAtlasEditor.tsx",
+        "services/spineAgentService.ts",
+        "utils/spineAgentCredits.ts"
+      ],
+      "parameters": {
+        "source_spine_package": {
+          "flag": "--source",
+          "request_field": "source_asset_id"
+        },
+        "replacement_image": {
+          "flag": "--replacement",
+          "request_field": "replacement_asset_id"
+        },
+        "display_name": {
+          "flag": "--display-name",
+          "default": "Spine",
+          "request_field": "display_name"
+        },
+        "skin_name": {
+          "flag": "--skin-name",
+          "default": "",
+          "request_field": "skin_name"
+        },
+        "scale_percent": {
+          "flag": "--scale-percent",
+          "default": 100,
+          "request_field": "scale_percent"
+        },
+        "offset_x_percent": {
+          "flag": "--offset-x-percent",
+          "default": 0,
+          "request_field": "offset_x_percent"
+        },
+        "offset_y_percent": {
+          "flag": "--offset-y-percent",
+          "default": 0,
+          "request_field": "offset_y_percent"
+        },
+        "rotation_degrees": {
+          "flag": "--rotation-degrees",
+          "default": 0,
+          "request_field": "rotation_degrees"
+        },
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": "none",
+          "choices": [
+            "none",
+            "standard"
+          ],
+          "request_field": "remove_bg_method"
+        },
+        "selected_parts": {
+          "flag": "--selected-parts",
+          "required": true,
+          "request_field": "selected_parts"
+        }
+      },
+      "endpoint": "/api/v2/spine/part-replace"
+    },
+    "spine_frame_cleanup": {
+      "command": "spine atlas-cleanup",
+      "web_sources": [
+        "components/spine-editor/SpineAtlasEditor.tsx",
+        "services/spineAgentService.ts"
+      ],
+      "parameters": {
+        "source_spine_package": {
+          "flag": "--source",
+          "request_field": "source_asset_id"
+        },
+        "display_name": {
+          "flag": "--display-name",
+          "default": "Spine",
+          "request_field": "display_name"
+        },
+        "skin_name": {
+          "flag": "--skin-name",
+          "default": "",
+          "request_field": "skin_name"
+        }
+      },
+      "endpoint": "/api/v2/spine/atlas-cleanup"
+    },
+    "spine_full_reskin": {
+      "command": "spine full-reskin",
+      "web_sources": [
+        "components/spine-editor/SpineAtlasEditor.tsx",
+        "services/spineAgentService.ts",
+        "utils/spineAgentCredits.ts"
+      ],
+      "parameters": {
+        "source_spine_package": {
+          "flag": "--source",
+          "request_field": "source_asset_id"
+        },
+        "display_name": {
+          "flag": "--display-name",
+          "default": "Spine",
+          "request_field": "display_name"
+        },
+        "skin_name": {
+          "flag": "--skin-name",
+          "default": "",
+          "request_field": "skin_name"
+        },
+        "reference_image": {
+          "flag": "--ref",
+          "default": "",
+          "request_field": "reference_asset_ids"
+        },
+        "generation_model": {
+          "flag": "--model",
+          "default": "nano-banana",
+          "choices": [
+            "nano-banana",
+            "image-2.5"
+          ],
+          "request_field": "model"
+        },
+        "resolution": {
+          "flag": "--resolution",
+          "default": "2K",
+          "choices": [
+            "1K",
+            "2K"
+          ],
+          "request_field": "resolution"
+        },
+        "quality": {
+          "flag": "--quality",
+          "default": "standard",
+          "choices": [
+            "standard",
+            "detailed",
+            "ultimate"
+          ],
+          "request_field": "quality"
+        }
+      },
+      "endpoint": "/api/v2/spine/full-reskin"
+    },
+    "pindou": {
+      "command": "pixel pindou",
+      "recovery_command": "poll",
+      "recovery_workflow_id": "pixel_gen_freesize",
+      "web_sources": [
+        "types.ts:PixelGenFreesizeOptions",
+        "components/InfiniteCanvas.tsx",
+        "services/pixelGenFreesizeService.ts"
+      ],
+      "parameters": {
+        "mode": {
+          "flag": "--style-mode",
+          "default": "hd",
+          "choices": [
+            "pixel",
+            "hd"
+          ],
+          "request_field": "style_mode"
+        },
+        "size_mode": {
+          "flag": "--size-mode",
+          "default": "52",
+          "choices": [
+            "source",
+            "52",
+            "78",
+            "104",
+            "custom"
+          ],
+          "request_field": "size_mode"
+        },
+        "custom_size": {
+          "flag": "--size",
+          "request_field": "size"
+        }
+      },
+      "endpoint": "/api/v2/pixel/pindou"
+    },
+    "character_multi_view": {
+      "command": "tools multi-view",
+      "web_sources": [
+        "types.ts:CharacterMultiViewOptions",
+        "components/InfiniteCanvas.tsx",
+        "services/characterMultiViewService.ts"
+      ],
+      "parameters": {
+        "mode": {
+          "flag": "--style-mode",
+          "default": "hd",
+          "choices": [
+            "pixel",
+            "hd"
+          ],
+          "request_field": "style_mode"
+        },
+        "canvas_resolution": {
+          "flag": "--resolution",
+          "default": "1K",
+          "choices": [
+            "1K",
+            "2K"
+          ],
+          "request_field": "resolution"
+        },
+        "orientation": {
+          "flag": "--direction",
+          "default": "vertical",
+          "choices": [
+            "horizontal",
+            "vertical"
+          ],
+          "request_field": "orientation",
+          "web_labels": {
+            "horizontal": "横版",
+            "vertical": "纵版"
+          }
+        },
+        "action_description": {
+          "flag": "--prompt",
+          "default": "",
+          "request_field": "prompt"
+        }
+      },
+      "endpoint": "/api/v2/tools/character-multi-view"
+    },
+    "self_loop": {
+      "command": "tools seamless-loop",
+      "recovery_command": "poll",
+      "recovery_workflow_id": "pixel_gen_self_loop",
+      "web_sources": [
+        "types.ts:SelfLoopVariant",
+        "components/InfiniteCanvas.tsx",
+        "components/Workspace.tsx"
+      ],
+      "parameters": {
+        "mode": {
+          "flag": "--mode",
+          "default": "basic",
+          "choices": [
+            "basic",
+            "full",
+            "texture"
+          ],
+          "request_field": "mode",
+          "note": "Use --mode texture for four-way seamless tiling; use --mode basic|full with --direction horizontal|vertical for single-axis loops."
+        },
+        "direction": {
+          "flag": "--direction",
+          "default": "horizontal",
+          "choices": [
+            "horizontal",
+            "vertical"
+          ],
+          "request_field": "direction"
+        }
+      },
+      "endpoint": "/api/v2/tools/image-seamless-loop"
+    },
+    "animation_model": {
+      "command": "anim v1",
+      "web_sources": [
+        "types.ts:AnimationAgentSettings",
+        "components/AnimateSourcePaddingSettings.tsx",
+        "services/animateService.ts"
+      ],
+      "parameters": {
+        "animation_model": {
+          "flag": "--engine",
+          "default": "pixel-engine-v1.1",
+          "conditional_default": {
+            "source_up_to_256x256": "pixel-engine-v1.1",
+            "larger_source": "frame-engine-v1.1"
+          },
+          "choices": [
+            "pixel-engine-v1.1",
+            "frame-engine-v1.1"
+          ],
+          "request_field": "engine"
+        },
+        "intelligence": {
+          "flag": "--intelligence",
+          "default": "standard",
+          "choices": [
+            "standard",
+            "advanced"
+          ],
+          "request_field": "intelligence"
+        },
+        "output_frames": {
+          "flag": "--frames",
+          "default": 8,
+          "choices": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "available_when": "advanced supports every integer from 3 to 16; standard supports 4, 6, 8, 10, 12, or 16",
+          "request_field": "frame_count"
+        },
+        "optimize_prompt": {
+          "flag": "--optimize-prompt",
+          "default": true,
+          "request_field": "optimize_prompt"
+        },
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": "advanced",
+          "choices": [
+            "none",
+            "standard",
+            "advanced"
+          ],
+          "request_field": "remove_bg_method"
+        }
+      },
+      "endpoint": "/api/v2/animations/v1/generate"
+    },
+    "animation_keyframes": {
+      "command": "anim keyframes",
+      "web_sources": [
+        "types.ts:AnimationAgentKeyframeControl",
+        "components/SettingsPanel.tsx",
+        "services/animateService.ts"
+      ],
+      "parameters": {
+        "animation_model": {
+          "flag": "--engine",
+          "default": "",
+          "conditional_default": {
+            "keyframe_0_at_most_256x256": "pixel-engine-v1.1",
+            "larger_keyframe_0": "frame-engine-v1.1"
+          },
+          "choices": [
+            "pixel-engine-v1.1",
+            "frame-engine-v1.1"
+          ],
+          "request_field": "engine"
+        },
+        "total_frames": {
+          "flag": "--frames",
+          "default": 8,
+          "choices": [
+            6,
+            8,
+            10,
+            12,
+            16,
+            20
+          ],
+          "request_field": "frame_count"
+        },
+        "keyframe_strength": {
+          "flag": "--keyframe",
+          "default": [],
+          "request_field": "keyframes[].strength"
+        },
+        "optimize_prompt": {
+          "flag": "--optimize-prompt",
+          "default": true,
+          "request_field": "optimize_prompt"
+        }
+      },
+      "endpoint": "/api/v2/animations/v1/keyframes"
+    },
+    "frame_animation_new": {
+      "command": "anim v2",
+      "recovery_command": "poll",
+      "recovery_workflow_id": "meowa_animation",
+      "web_sources": [
+        "types.ts:AnimationAgentSettings",
+        "components/SettingsPanel.tsx",
+        "services/animateService.ts",
+        "utils/meowaAnimation.ts"
+      ],
+      "parameters": {
+        "style_mode": {
+          "flag": "--style-mode",
+          "default": "pixel",
+          "choices": [
+            "pixel",
+            "hd"
+          ],
+          "request_field": "style_mode"
+        },
+        "resolution": {
+          "flag": "--resolution",
+          "default": "480p",
+          "choices": [
+            "480p",
+            "720p",
+            "1080p",
+            "1080p_full"
+          ],
+          "request_field": "resolution"
+        },
+        "alpha_mode": {
+          "flag": "--alpha-mode",
+          "default": "sharp",
+          "conditional_default": {
+            "pixel": "sharp",
+            "hd": "soft"
+          },
+          "choices": [
+            "soft",
+            "sharp"
+          ],
+          "request_field": "alpha_mode"
+        },
+        "last_image_file": {
+          "flag": "--last-frame",
+          "default": "",
+          "request_field": "last_frame_asset_id"
+        },
+        "output_frames": {
+          "flag": "--frames",
+          "default": 16,
+          "conditional_default": {
+            "last_image_file": 24
+          },
+          "choices": [
+            8,
+            16,
+            24,
+            32
+          ],
+          "request_field": "duration_seconds"
+        },
+        "quality_mode": {
+          "flag": "--quality",
+          "default": "medium",
+          "conditional_default": {
+            "pixel": "medium",
+            "hd": "standard"
+          },
+          "choices": [
+            "standard",
+            "medium"
+          ],
+          "request_field": "quality"
+        },
+        "animation_mode": {
+          "flag": "--animation-mode",
+          "default": "loop",
+          "choices": [
+            "loop",
+            "non_loop"
+          ],
+          "request_field": "animation_mode"
+        },
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": "none",
+          "choices": [
+            "none",
+            "standard"
+          ],
+          "unavailable_choices": {
+            "pixel": [
+              "advanced"
+            ],
+            "hd": [
+              "advanced"
+            ]
+          },
+          "request_field": "remove_bg_method"
+        },
+        "remove_bg_batch_size": {
+          "flag": "--remove-bg-batch-size",
+          "default": 16,
+          "choices": [
+            2,
+            4,
+            8,
+            16
+          ],
+          "available_when": {
+            "remove_bg_method": [
+              "standard"
+            ]
+          },
+          "request_field": "remove_bg_batch_size"
+        },
+        "high_frame_rate": {
+          "flag": "--high-frame-rate",
+          "default": false,
+          "request_field": "high_frame_rate"
+        },
+        "background_color": {
+          "flag": "--bg-color",
+          "default": "#00b140",
+          "conditional_default": {
+            "none": "#00b140",
+            "standard": "#c6c6c6"
+          },
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "request_field": "background_color"
+        },
+        "optimize_prompt": {
+          "flag": "--optimize-prompt",
+          "default": true,
+          "request_field": "prompt"
+        },
+        "padding": {
+          "flag": "--padding",
+          "default": 0,
+          "request_field": "source_padding"
+        },
+        "padding_alignment": {
+          "flag": "--padding-alignment",
+          "default": "center",
+          "choices": [
+            "top-left",
+            "top",
+            "top-right",
+            "left",
+            "center",
+            "right",
+            "bottom-left",
+            "bottom",
+            "bottom-right"
+          ],
+          "request_field": "source_padding"
+        },
+        "auto_scale_to_input": {
+          "flag": "--auto-scale-to-input",
+          "default": false,
+          "available_when": {
+            "style_mode": [
+              "hd"
+            ]
+          },
+          "request_field": "auto_scale_to_input"
+        },
+        "audio_description": {
+          "flag": "--audio-description",
+          "default": "",
+          "request_field": "audio_description"
+        },
+        "local_region": {
+          "flag": "--local-region",
+          "default": "",
+          "request_field": "local_region",
+          "local_defaults": {
+            "duration_seconds": 3,
+            "animation_mode": "loop",
+            "high_frame_rate": true,
+            "remove_bg_method": "none",
+            "background_color": "#00b140",
+            "margin_hd_px": 32,
+            "margin_pixel_px": 8,
+            "min_box_px": 16,
+            "max_aspect_ratio": 4,
+            "pixel_max_long_edge_px": 320
+          }
+        }
+      },
+      "endpoint": "/api/v2/animations/v2/generate"
+    },
+    "sound_effect": {
+      "command": "audio sfx-generate",
+      "web_sources": [
+        "types.ts:SoundEffectGenerationSettings",
+        "components/SettingsPanel.tsx",
+        "services/soundEffectService.ts"
+      ],
+      "parameters": {
+        "count": {
+          "flag": "--count",
+          "default": 4,
+          "request_field": "count"
+        },
+        "duration": {
+          "flag": "--duration",
+          "default": 2,
+          "request_field": "duration_seconds"
+        },
+        "loop": {
+          "flag": "--loop",
+          "default": false,
+          "request_field": "loop"
+        },
+        "temperature": {
+          "flag": "--temperature",
+          "default": 0.3,
+          "request_field": "temperature"
+        },
+        "normalize": {
+          "flag": "--normalize",
+          "default": true,
+          "request_field": "normalize_volume"
+        }
+      },
+      "endpoint": "/api/v2/sfx/generate"
+    },
+    "music": {
+      "command": "audio music",
+      "web_sources": [
+        "types.ts:SoundEffectBgmOutputMode",
+        "components/SettingsPanel.tsx",
+        "services/soundEffectWorkflowConfig.ts",
+        "services/soundEffectService.ts"
+      ],
+      "parameters": {
+        "output_mode": {
+          "flag": "--mode",
+          "default": "full",
+          "choices": [
+            "full",
+            "demo",
+            "prompt_only"
+          ],
+          "request_field": "mode",
+          "web_labels": {
+            "full": "pro",
+            "demo": "demo",
+            "prompt_only": "prompt_only"
+          }
+        }
+      },
+      "endpoint": "/api/v2/music/generate"
+    },
+    "tts": {
+      "command": "audio tts",
+      "web_sources": [
+        "types.ts:SoundEffectTtsLanguage",
+        "components/SettingsPanel.tsx",
+        "services/soundEffectWorkflowConfig.ts",
+        "services/soundEffectService.ts"
+      ],
+      "parameters": {
+        "text": {
+          "flag": "--text",
+          "request_field": "text"
+        },
+        "voice": {
+          "flag": "--voice",
+          "default": "可爱的小女孩，明亮欢快",
+          "request_field": "voice_description"
+        },
+        "language": {
+          "flag": "--language",
+          "default": "Chinese",
+          "choices": [
+            "Auto",
+            "Chinese",
+            "English",
+            "Japanese",
+            "Korean",
+            "French",
+            "German",
+            "Spanish",
+            "Portuguese",
+            "Russian",
+            "Italian",
+            "ZH",
+            "EN",
+            "JA",
+            "ES",
+            "AR"
+          ],
+          "request_field": "language",
+          "canonical_choices": [
+            "Auto",
+            "Chinese",
+            "English",
+            "Japanese",
+            "Korean",
+            "French",
+            "German",
+            "Spanish",
+            "Portuguese",
+            "Russian",
+            "Italian"
+          ],
+          "note": "Accepts ISO codes (auto|zh|en|ja|ko|fr|de|es|pt|ru|it) or full language names normalized by `audio tts`; voice cloning uses `audio voice-clone --ref`."
+        },
+        "optimize_prompt": {
+          "flag": "--optimize-prompt",
+          "default": false,
+          "request_field": "text/voice_description",
+          "note": "Mirrors the web AI polish button (default false): POST /api/v2/tts/polish-prompt polishes punctuation in text and expands the voice hint, then the polished values are submitted as text and voice_description."
+        }
+      },
+      "endpoint": "/api/v2/tts/generate"
+    },
+    "voice_clone": {
+      "command": "audio voice-clone",
+      "web_sources": [
+        "types.ts:SoundEffectVoiceCloneLanguage",
+        "components/SettingsPanel.tsx",
+        "services/soundEffectWorkflowConfig.ts",
+        "services/soundEffectService.ts"
+      ],
+      "parameters": {
+        "text": {
+          "flag": "--text",
+          "request_field": "text"
+        },
+        "reference_audio": {
+          "flag": "--ref",
+          "request_field": "reference_asset_ids"
+        },
+        "language": {
+          "flag": "--language",
+          "default": "Chinese",
+          "choices": [
+            "Auto",
+            "Chinese",
+            "English",
+            "Japanese",
+            "Korean",
+            "French",
+            "German",
+            "Spanish",
+            "Portuguese",
+            "Russian",
+            "Italian",
+            "ZH",
+            "EN",
+            "JA",
+            "ES",
+            "AR"
+          ],
+          "request_field": "language",
+          "canonical_default": "ZH",
+          "canonical_choices": [
+            "ZH",
+            "EN",
+            "JA",
+            "ES",
+            "AR"
+          ],
+          "note": "Used with `audio voice-clone --ref`; accepts ISO codes (zh|en|ja|es|ar) or full names (Chinese/English/Japanese/Spanish/Arabic)."
+        },
+        "emotion": {
+          "flag": "--emotion",
+          "default": "",
+          "request_field": "emotion"
+        },
+        "emotion_intensity": {
+          "flag": "--emotion-intensity",
+          "default": 0.5,
+          "request_field": "emotion_intensity"
+        }
+      },
+      "endpoint": "/api/v2/tts/voice-clone"
+    },
+    "pixel_isometric": {
+      "command": "maps pixel-iso",
+      "web_sources": [
+        "types.ts:MapEditorSettings",
+        "services/textureGenService.ts"
+      ],
+      "parameters": {
+        "similar_tiles": {
+          "flag": "--similar-tiles",
+          "default": false,
+          "request_field": "similar_tiles"
+        },
+        "tile_only": {
+          "flag": "--tile-only",
+          "default": false,
+          "request_field": "tile_only"
+        },
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": "standard",
+          "choices": [
+            "none",
+            "standard",
+            "advanced"
+          ],
+          "request_field": "remove_bg_method"
+        }
+      },
+      "endpoint": "/api/v2/maps/pixel-isometric"
+    },
+    "pixel_hex_isometric": {
+      "command": "maps pixel-hex",
+      "web_sources": [
+        "types.ts:MapEditorSettings",
+        "services/textureGenService.ts"
+      ],
+      "parameters": {
+        "similar_tiles": {
+          "flag": "--similar-tiles",
+          "default": true,
+          "request_field": "similar_tiles"
+        },
+        "tile_only": {
+          "flag": "--tile-only",
+          "default": false,
+          "request_field": "tile_only"
+        }
+      },
+      "endpoint": "/api/v2/maps/pixel-hex"
+    },
+    "hd_isometric": {
+      "command": "maps hd-iso",
+      "web_sources": [
+        "types.ts:MapEditorSettings",
+        "services/textureGenService.ts"
+      ],
+      "parameters": {
+        "similar_tiles": {
+          "flag": "--similar-tiles",
+          "default": true,
+          "request_field": "similar_tiles"
+        },
+        "tile_only": {
+          "flag": "--tile-only",
+          "default": false,
+          "request_field": "tile_only"
+        }
+      },
+      "endpoint": "/api/v2/maps/hd-isometric"
+    },
+    "hd_hex_isometric": {
+      "command": "maps hd-hex",
+      "web_sources": [
+        "types.ts:MapEditorSettings",
+        "services/textureGenService.ts"
+      ],
+      "parameters": {
+        "mode": {
+          "flag": "--mode",
+          "default": "standard",
+          "choices": [
+            "standard",
+            "tetraploid"
+          ],
+          "request_field": "mode"
+        },
+        "similar_tiles": {
+          "flag": "--similar-tiles",
+          "default": true,
+          "request_field": "similar_tiles"
+        },
+        "tile_only": {
+          "flag": "--tile-only",
+          "default": false,
+          "request_field": "tile_only"
+        }
+      },
+      "endpoint": "/api/v2/maps/hd-hex"
+    },
+    "side_scrolling_pixel": {
+      "command": "maps pixel-side-scrolling",
+      "recovery_command": "poll",
+      "recovery_workflow_id": "side_scrolling_map_gen",
+      "web_sources": [
+        "types.ts:SideScrollingGenerationSettings",
+        "services/sideScrollingService.ts"
+      ],
+      "parameters": {
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": "standard",
+          "choices": [
+            "standard",
+            "advanced"
+          ],
+          "request_field": "remove_bg_method"
+        }
+      },
+      "endpoint": "/api/v2/maps/pixel-side-scrolling"
+    },
+    "side_scrolling_hd": {
+      "command": "maps hd-side-scrolling",
+      "recovery_command": "poll",
+      "recovery_workflow_id": "hd_side_scrolling_map_gen",
+      "web_sources": [
+        "types.ts:SideScrollingGenerationSettings",
+        "services/sideScrollingService.ts"
+      ],
+      "parameters": {
+        "art_style": {
+          "flag": "--art-style",
+          "default": "2d_hd",
+          "choices": [
+            "2d_hd",
+            "2d_cartoon",
+            "2d_ink",
+            "clay",
+            "low_poly_3d",
+            "steampunk",
+            "anime_hd"
+          ],
+          "request_field": "art_style"
+        }
+      },
+      "endpoint": "/api/v2/maps/hd-side-scrolling"
+    },
+    "video_reference_edit": {
+      "command": "anim omni-ref",
+      "recovery_command": "poll",
+      "recovery_workflow_id": "meowa_animation",
+      "web_sources": [
+        "components/AnimationEditPanel.tsx",
+        "services/animateService.ts"
+      ],
+      "parameters": {
+        "video_file": {
+          "flag": "--ref-video",
+          "request_field": "reference_video_asset_ids",
+          "default": [],
+          "max_count": 1
+        },
+        "image_file": {
+          "flag": "--ref-image",
+          "request_field": "reference_image_asset_ids",
+          "default": [],
+          "max_count": 3
+        },
+        "edit_intent": {
+          "flag": "--prompt",
+          "request_field": "prompt"
+        },
+        "video_description": {
+          "flag": "--video-description",
+          "request_field": "video_description",
+          "default": ""
+        },
+        "duration_seconds": {
+          "flag": "--duration",
+          "default": 2,
+          "choices": [
+            2,
+            3,
+            4
+          ],
+          "request_field": "duration_seconds",
+          "notes": "Output duration in seconds (2, 3, or 4); omitted with reference video matches video 1 duration by retiming output frame delays without dropping frames."
+        },
+        "background_color": {
+          "flag": "--bg-color",
+          "request_field": "background_color",
+          "default": "#00b140"
+        },
+        "style_mode": {
+          "flag": "--style-mode",
+          "default": "pixel",
+          "choices": [
+            "pixel",
+            "hd"
+          ],
+          "request_field": "style_mode"
+        },
+        "resolution": {
+          "flag": "--resolution",
+          "default": "480p",
+          "choices": [
+            "480p",
+            "720p"
+          ],
+          "request_field": "resolution",
+          "notes": "Both Pixel and HD support 480p and 720p; in Pixel mode resolution only affects generation canvas clarity, not final logical pixel output size."
+        },
+        "alpha_mode": {
+          "flag": "--alpha-mode",
+          "default": "sharp",
+          "choices": [
+            "sharp",
+            "soft"
+          ],
+          "request_field": "alpha_mode",
+          "default_by_style_mode": {
+            "pixel": "sharp",
+            "hd": "soft"
+          }
+        },
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": "none",
+          "choices": [
+            "none",
+            "standard"
+          ],
+          "request_field": "remove_bg_method"
+        },
+        "remove_bg_batch_size": {
+          "flag": "--remove-bg-batch-size",
+          "default": 16,
+          "choices": [
+            2,
+            4,
+            8,
+            16
+          ],
+          "request_field": "remove_bg_batch_size"
+        },
+        "high_frame_rate": {
+          "flag": "--high-frame-rate",
+          "default": false,
+          "request_field": "high_frame_rate"
+        },
+        "auto_scale_to_input": {
+          "flag": "--auto-scale-to-input",
+          "default": false,
+          "available_when": {
+            "style_mode": [
+              "hd"
+            ]
+          },
+          "request_field": "auto_scale_to_input"
+        },
+        "output_size_reference": {
+          "flag": "--output-size-reference",
+          "default": "auto",
+          "choices": [
+            "auto",
+            "custom",
+            "video:1",
+            "image:1",
+            "image:2",
+            "image:3"
+          ],
+          "request_field": "output_size_reference"
+        },
+        "output_width": {
+          "flag": "--width",
+          "default": null,
+          "request_field": "width"
+        },
+        "output_height": {
+          "flag": "--height",
+          "default": null,
+          "request_field": "height"
+        },
+        "source_padding": {
+          "flag": "--padding",
+          "default": "",
+          "request_field": "source_padding"
+        }
+      },
+      "reference_timing": {
+        "max_duration_seconds": 4.5,
+        "generation_fps": 24,
+        "output_fps": 8,
+        "source_duration_tiers": {
+          "2": 16,
+          "3": 24,
+          "4": 32
+        },
+        "generation_frames_by_output": {
+          "8": 56,
+          "16": 56,
+          "24": 73,
+          "32": 90
+        }
+      },
+      "endpoint": "/api/v2/animations/v2/omni-reference"
+    },
+    "video_reference_edit_prompts": {
+      "command": "anim omni-ref-prompt",
+      "web_sources": [
+        "components/AnimationEditPanel.tsx",
+        "services/animateService.ts"
+      ],
+      "parameters": {
+        "video_file": {
+          "flag": "--ref-video",
+          "request_field": "reference_video_asset_ids",
+          "default": [],
+          "max_count": 1
+        },
+        "image_file": {
+          "flag": "--ref-image",
+          "request_field": "reference_image_asset_ids",
+          "default": [],
+          "max_count": 3
+        },
+        "edit_intent": {
+          "flag": "--prompt",
+          "request_field": "prompt"
+        },
+        "video_description": {
+          "flag": "--video-description",
+          "request_field": "video_description",
+          "default": ""
+        },
+        "duration_seconds": {
+          "flag": "--duration",
+          "default": 2,
+          "choices": [
+            2,
+            3,
+            4
+          ],
+          "request_field": "duration_seconds"
+        },
+        "output_language": {
+          "flag": "--language",
+          "default": "zh",
+          "choices": [
+            "zh",
+            "en"
+          ],
+          "request_field": "language"
+        },
+        "background_color": {
+          "flag": "--bg-color",
+          "request_field": "background_color",
+          "default": "#00b140"
+        },
+        "style_mode": {
+          "flag": "--style-mode",
+          "default": "pixel",
+          "choices": [
+            "pixel",
+            "hd"
+          ],
+          "request_field": "style_mode"
+        },
+        "resolution": {
+          "flag": "--resolution",
+          "default": "480p",
+          "choices": [
+            "480p",
+            "720p"
+          ],
+          "request_field": "resolution",
+          "notes": "Both Pixel and HD support 480p and 720p; in Pixel mode resolution only affects generation canvas clarity, not final logical pixel output size."
+        },
+        "alpha_mode": {
+          "flag": "--alpha-mode",
+          "default": "sharp",
+          "choices": [
+            "sharp",
+            "soft"
+          ],
+          "request_field": "alpha_mode",
+          "default_by_style_mode": {
+            "pixel": "sharp",
+            "hd": "soft"
+          }
+        },
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": "none",
+          "choices": [
+            "none",
+            "standard"
+          ],
+          "request_field": "remove_bg_method"
+        },
+        "remove_bg_batch_size": {
+          "flag": "--remove-bg-batch-size",
+          "default": 16,
+          "choices": [
+            2,
+            4,
+            8,
+            16
+          ],
+          "request_field": "remove_bg_batch_size"
+        },
+        "output_size_reference": {
+          "flag": "--output-size-reference",
+          "default": "auto",
+          "choices": [
+            "auto",
+            "custom",
+            "video:1",
+            "image:1",
+            "image:2",
+            "image:3"
+          ],
+          "request_field": "output_size_reference"
+        },
+        "output_width": {
+          "flag": "--width",
+          "default": null,
+          "request_field": "width"
+        },
+        "output_height": {
+          "flag": "--height",
+          "default": null,
+          "request_field": "height"
+        },
+        "source_padding": {
+          "flag": "--padding",
+          "default": "",
+          "request_field": "source_padding"
+        }
+      },
+      "reference_timing": {
+        "max_duration_seconds": 4.5,
+        "generation_fps": 24,
+        "output_fps": 8,
+        "source_duration_tiers": {
+          "2": 16,
+          "3": 24,
+          "4": 32
+        },
+        "generation_frames_by_output": {
+          "8": 56,
+          "16": 56,
+          "24": 73,
+          "32": 90
+        }
+      },
+      "endpoint": "/api/v2/animations/v2/omni-reference/polish-prompt"
+    },
+    "free_credits": {
+      "command": "account free-credits",
+      "web_sources": [
+        "components/FreeRewardCard.tsx",
+        "services/freeRewardsService.ts"
+      ],
+      "parameters": {},
+      "browser_handoff": "https://meowa.ai/canvas?free_credits=1",
+      "read_endpoint": "/api/v2/account/free-credits",
+      "claim_endpoint": "/api/v2/account/free-credits/claim",
+      "claim_modes": [
+        "auto",
+        "manual",
+        "unavailable"
+      ],
+      "endpoint": "/api/v2/account/free-credits"
+    },
+    "image_expander": {
+      "command": "maps expand",
+      "recovery_command": "poll",
+      "recovery_workflow_id": "image_expander",
+      "web_sources": [
+        "services/imageExpanderService.ts:submitTile",
+        "components/InfiniteCanvas.tsx",
+        "utils/imageExpansionPrompts.ts"
+      ],
+      "parameters": {
+        "mode": {
+          "flag": "--style-mode",
+          "default": "hd",
+          "request_field": "style_mode",
+          "choices": [
+            "pixel",
+            "hd"
+          ]
+        },
+        "resolution": {
+          "flag": "--resolution",
+          "default": "1K",
+          "request_field": "resolution",
+          "choices": [
+            "1K",
+            "2K"
+          ]
+        },
+        "aspect_ratio": {
+          "flag": "--aspect-ratio",
+          "default": "auto",
+          "request_field": "aspect_ratio",
+          "choices": [
+            "auto",
+            "16:9",
+            "9:16",
+            "4:3",
+            "3:4",
+            "1:1"
+          ]
+        },
+        "view_preset": {
+          "flag": "--view",
+          "default": "top-down-60",
+          "request_field": "view",
+          "choices": [
+            "top-down-60",
+            "top-down-90",
+            "side-view",
+            "isometric"
+          ]
+        },
+        "generation_provider": {
+          "flag": "--model",
+          "default": "nano-banana",
+          "request_field": "model",
+          "choices": [
+            "nano-banana",
+            "image-2.5"
+          ]
+        },
+        "image2_quality": {
+          "flag": "--quality",
+          "default": "detailed",
+          "request_field": "quality",
+          "choices": [
+            "standard",
+            "detailed",
+            "ultimate"
+          ],
+          "available_when": {
+            "generation_provider": "image-2.5"
+          },
+          "web_labels": {
+            "standard": "low",
+            "detailed": "medium",
+            "ultimate": "high"
+          }
+        },
+        "overlap_percent": {
+          "flag": "--overlap-percent",
+          "default": 20,
+          "request_field": "overlap_percent"
+        },
+        "feather_percent": {
+          "flag": "--feather-percent",
+          "default": 10,
+          "request_field": "feather_percent"
+        },
+        "basic_prompt": {
+          "flag": "--base-prompt",
+          "default": "俯视角场景，建筑必须水平或者垂直，拒绝 45° 倾斜。同时排除任何人物、文字、远景与天空相关的描述。",
+          "request_field": "base_prompt"
+        },
+        "custom_prompt": {
+          "flag": "--prompt",
+          "default": "",
+          "request_field": "prompt"
+        },
+        "target_coord": {
+          "flag": "--target-coord",
+          "request_field": "target_coord",
+          "range": [
+            -16,
+            16
+          ]
+        },
+        "neighbor_top": {
+          "flag": "--neighbor-top",
+          "default": "",
+          "request_field": "input_assets",
+          "role": "neighbor_top"
+        },
+        "neighbor_left": {
+          "flag": "--neighbor-left",
+          "default": "",
+          "request_field": "input_assets",
+          "role": "neighbor_left"
+        },
+        "neighbor_right": {
+          "flag": "--neighbor-right",
+          "default": "",
+          "request_field": "input_assets",
+          "role": "neighbor_right"
+        },
+        "neighbor_bottom": {
+          "flag": "--neighbor-bottom",
+          "default": "",
+          "request_field": "input_assets",
+          "role": "neighbor_bottom"
+        }
+      },
+      "endpoint": "/api/v2/maps/image-expand"
+    },
+    "image_expander_prompt": {
+      "command": "maps expand-prompt",
+      "web_sources": [
+        "services/imageExpanderService.ts:rewritePrompt"
+      ],
+      "parameters": {
+        "prompt": {
+          "flag": "--prompt",
+          "request_field": "prompt"
+        },
+        "direction": {
+          "flag": "--direction",
+          "default": "center",
+          "choices": [
+            "center",
+            "top",
+            "left",
+            "right",
+            "bottom",
+            "top-left",
+            "top-right",
+            "bottom-left",
+            "bottom-right"
+          ],
+          "request_field": "direction"
+        },
+        "mode": {
+          "flag": "--style-mode",
+          "default": "hd",
+          "request_field": "style_mode",
+          "choices": [
+            "pixel",
+            "hd"
+          ]
+        },
+        "view_preset": {
+          "flag": "--view",
+          "default": "top-down-60",
+          "request_field": "view",
+          "choices": [
+            "top-down-60",
+            "top-down-90",
+            "side-view",
+            "isometric"
+          ]
+        }
+      },
+      "endpoint": "/api/v2/maps/image-expand/polish-prompt"
+    },
+    "image_expander_export": {
+      "command": "maps expand-export",
+      "web_sources": [
+        "services/imageExpanderService.ts:exportProject"
+      ],
+      "parameters": {
+        "mode": {
+          "flag": "--style-mode",
+          "default": "hd",
+          "request_field": "style_mode",
+          "choices": [
+            "pixel",
+            "hd"
+          ]
+        },
+        "resolution": {
+          "flag": "--resolution",
+          "default": "1K",
+          "request_field": "resolution",
+          "choices": [
+            "1K",
+            "2K"
+          ]
+        },
+        "generation_provider": {
+          "flag": "--model",
+          "default": "nano-banana",
+          "request_field": "model",
+          "choices": [
+            "nano-banana",
+            "image-2.5"
+          ]
+        },
+        "overlap_percent": {
+          "flag": "--overlap-percent",
+          "default": 20,
+          "request_field": "overlap_percent"
+        },
+        "aspect_ratio": {
+          "flag": "--aspect-ratio",
+          "choices": [
+            "16:9",
+            "9:16",
+            "4:3",
+            "3:4",
+            "1:1"
+          ],
+          "request_field": "aspect_ratio"
+        },
+        "tiles": {
+          "flag": "--tiles-json",
+          "request_field": "input_assets",
+          "fields": [
+            "coord",
+            "asset_id",
+            "display_feather"
+          ],
+          "display_feather_defaults": {
+            "range_percent": 3,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        "export_kind": {
+          "flag": "--export-kind",
+          "default": "assembled",
+          "choices": [
+            "assembled",
+            "split",
+            "godot"
+          ],
+          "request_field": "export_kind"
+        }
+      },
+      "endpoint": "/api/v2/maps/image-expand/export"
+    },
+    "spine_editor": {
+      "command": "spine editor-open",
+      "browser_handoff": true,
+      "web_sources": [
+        "utils/spineEditorContract.ts:SPINE_EDITOR_PRODUCT_CONTRACT",
+        "components/spine-editor/SpineSkeletonEditorDialog.tsx",
+        "components/spine-editor/SpineAnimationTimeline.tsx"
+      ],
+      "parameters": {},
+      "browser_parameters": {
+        "channels": [
+          "translate",
+          "rotate"
+        ],
+        "defaultChannel": "translate",
+        "fps": 60,
+        "playbackSpeeds": [
+          0.1,
+          0.25,
+          0.5,
+          0.75,
+          1,
+          1.5,
+          2
+        ],
+        "defaultPlaybackSpeed": 0.5,
+        "interpolations": [
+          "linear",
+          "stepped"
+        ],
+        "poseFrameIntervals": [
+          3,
+          6,
+          12
+        ],
+        "defaultPoseFrameInterval": 6,
+        "defaultAnimationDuration": 1,
+        "maxAnimationDuration": 60,
+        "defaultMode": "animation",
+        "canonicalRebindFields": [
+          "joint_targets"
+        ]
+      },
+      "endpoint": "/api/v2/spine/editor-rebind"
+    },
+    "general_image2_6": {
+      "command": "image generate",
+      "command_args": [
+        "--model",
+        "image-2.6"
+      ],
+      "web_sources": [
+        "types.ts:GenerationSettings",
+        "components/SettingsPanel.tsx",
+        "services/geminiService.ts"
+      ],
+      "parameters": {
+        "generation_model": {
+          "flag": "--model",
+          "default": "image-2.5",
+          "choices": [
+            "nano-banana",
+            "image-2.5",
+            "image-2.6"
+          ],
+          "request_field": "model"
+        },
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": "none",
+          "choices": [
+            "none",
+            "standard"
+          ],
+          "request_field": "remove_bg_method"
+        },
+        "quality": {
+          "flag": "--quality",
+          "default": "standard",
+          "choices": [
+            "standard",
+            "detailed",
+            "ultimate"
+          ],
+          "request_field": "quality"
+        },
+        "resolution": {
+          "flag": "--resolution",
+          "default": "1K",
+          "choices": [
+            "1K",
+            "2K",
+            "4K"
+          ],
+          "request_field": "resolution"
+        },
+        "aspect_ratio": {
+          "flag": "--aspect-ratio",
+          "default": "1:1",
+          "choices": [
+            "1:1",
+            "3:4",
+            "4:3",
+            "9:16",
+            "16:9"
+          ],
+          "request_field": "aspect_ratio"
+        },
+        "output_format": {
+          "flag": "--output-format",
+          "default": "png",
+          "choices": [
+            "png",
+            "gif"
+          ],
+          "request_field": "output_format"
+        },
+        "gif_size": {
+          "flag": "--gif-size",
+          "default": "256x256",
+          "request_field": "gif_size",
+          "available_when": "output_format=gif"
+        },
+        "frame_count": {
+          "flag": "--frames",
+          "default": 16,
+          "request_field": "frame_count",
+          "minimum_formula": "ceil(655360 / (width * height))",
+          "available_when": "output_format=gif"
+        }
+      },
+      "endpoint": "/api/v2/general-image/generate"
+    },
+    "music_remix": {
+      "command": "audio music-remix",
+      "endpoint": "/api/v2/music/remix",
+      "recovery_command": "poll",
+      "parameters": {
+        "source": {
+          "flag": "--source",
+          "required": true,
+          "request_field": "source_asset_id"
+        },
+        "prompt": {
+          "flag": "--prompt",
+          "required": true,
+          "request_field": "prompt"
+        },
+        "mode": {
+          "flag": "--mode",
+          "default": "style_remix",
+          "choices": [
+            "auto",
+            "style_remix",
+            "adaptive_pair",
+            "mode_shift",
+            "reharmonize",
+            "meter_change",
+            "add_vocals",
+            "remove_vocals",
+            "continuation"
+          ],
+          "request_field": "remix_mode"
+        },
+        "lyrics": {
+          "flag": "--lyrics",
+          "default": "",
+          "request_field": "lyrics"
+        },
+        "denoise_opening": {
+          "flag": "--denoise-opening",
+          "default": true,
+          "request_field": "denoise_opening"
+        },
+        "source_duration": {
+          "flag": "--source-duration",
+          "request_field": "duration_seconds",
+          "quote_only": true,
+          "note": "Passed to POST /api/v2/pricing/estimate (--quote) only; submission derives duration from source_asset_id."
+        }
+      }
+    },
+    "flat_texture": {
+      "command": "maps flat-texture",
+      "endpoint": "/api/v2/maps/flat-texture",
+      "recovery_command": "poll",
+      "parameters": {
+        "tile_size": {
+          "flag": "--tile-size",
+          "default": 64,
+          "choices": [
+            32,
+            64
+          ],
+          "request_field": "tile_size"
+        },
+        "padding_mode": {
+          "flag": "--padding-mode",
+          "default": "no_padding",
+          "choices": [
+            "no_padding",
+            "padded"
+          ],
+          "request_field": "padding_mode"
+        },
+        "self_loop": {
+          "flag": "--self-loop",
+          "default": true,
+          "request_field": "self_loop"
+        }
+      }
+    },
+    "isometric_texture": {
+      "command": "maps iso-texture",
+      "endpoint": "/api/v2/maps/isometric-texture",
+      "recovery_command": "poll",
+      "parameters": {
+        "tile_size": {
+          "flag": "--tile-size",
+          "default": 64,
+          "choices": [
+            32,
+            64
+          ],
+          "request_field": "tile_size"
+        },
+        "self_loop": {
+          "flag": "--self-loop",
+          "default": true,
+          "request_field": "self_loop"
+        }
+      }
+    },
+    "isometric_tileset": {
+      "command": "maps iso-tileset",
+      "endpoint": "/api/v2/maps/isometric-tileset",
+      "recovery_command": "poll",
+      "parameters": {
+        "terrain_mode": {
+          "flag": "--terrain-mode",
+          "default": "dual",
+          "choices": [
+            "dual",
+            "single"
+          ],
+          "request_field": "terrain_mode"
+        },
+        "remove_bg_method": {
+          "flag": "--remove-bg",
+          "default": "",
+          "choices": [
+            "",
+            "none",
+            "standard",
+            "advanced"
+          ],
+          "request_field": "remove_bg_method"
+        }
+      }
+    },
+    "normal_map_cloud": {
+      "command": "tools normal-map",
+      "endpoint": "/api/v2/tools/normal-map",
+      "recovery_command": "poll",
+      "parameters": {
+        "source": {
+          "flag": "--source",
+          "required": true,
+          "request_field": "source_asset_id"
+        },
+        "style_mode": {
+          "flag": "--style-mode",
+          "default": "pixel",
+          "choices": [
+            "pixel",
+            "hd"
+          ],
+          "request_field": "style_mode"
+        }
+      }
+    },
+    "image_analysis": {
+      "command": "tools analyze",
+      "endpoint": "/api/v2/tools/image-analysis",
+      "recovery_command": "poll",
+      "parameters": {
+        "source": {
+          "flag": "--source",
+          "required": true,
+          "request_field": "source_asset_id"
+        },
+        "prompt": {
+          "flag": "--prompt",
+          "required": true,
+          "request_field": "prompt"
+        },
+        "quality": {
+          "flag": "--quality",
+          "default": "medium",
+          "choices": [
+            "standard",
+            "medium",
+            "advanced"
+          ],
+          "request_field": "quality"
+        }
+      }
+    },
+    "custom_workflow": {
+      "command": "custom-workflow generate",
+      "endpoint": "/api/v2/custom-workflows/template-generate",
+      "recovery_command": "poll",
+      "parameters": {
+        "workflow_id": {
+          "flag": "--workflow-id",
+          "required": true,
+          "request_field": "workflow_id"
+        },
+        "template_id": {
+          "flag": "--template",
+          "required": true,
+          "request_field": "template_id"
+        }
+      }
+    },
+    "game_designer": {
+      "command": "game-designer run",
+      "endpoint": "/api/v2/game-designer/runs",
+      "recovery_command": "poll",
+      "parameters": {
+        "prompt": {
+          "flag": "--prompt",
+          "request_field": "prompt"
+        },
+        "kind": {
+          "flag": "--kind",
+          "default": "user_message",
+          "choices": [
+            "user_message",
+            "ask_user_submission"
+          ],
+          "request_field": "kind"
+        },
+        "quality": {
+          "flag": "--quality",
+          "default": "standard",
+          "choices": [
+            "quick",
+            "standard",
+            "thorough"
+          ],
+          "request_field": "agent_settings.quality"
+        },
+        "budget_cap": {
+          "flag": "--budget-cap",
+          "default": 200,
+          "choices": [
+            50,
+            100,
+            200,
+            500
+          ],
+          "request_field": "agent_settings.budget_cap_credits"
+        },
+        "language": {
+          "flag": "--language",
+          "default": "zh",
+          "request_field": "language"
+        }
+      }
+    }
+  }
+}

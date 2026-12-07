@@ -1,0 +1,146 @@
+# Pixel and HD assets
+
+Use this module to create base still assets (`meowa.py pixel`, `hd`, `image`): pixel/HD templates, exact-size sprites, general pixel/HD images, Image 2.6 GIFs, pixelation, character reskin, and Pindou bead art. For editing, background removal, cloning, upgrades, multi-view turnarounds, seamless loops, normal maps, and analysis, see [Image tools](image-tools.md).
+
+## Capability Summary
+
+| Capability | Command | Notes |
+|---|---|---|
+| Discover pixel templates | `meowa.py pixel templates [--category standard\|large]` | Lists template IDs, output size, count, and preview URLs |
+| Pixel template generation | `meowa.py pixel template-generate` | Fixed preset contract; highest pixel fidelity |
+| Exact-size pixel object | `meowa.py pixel exact-size --width W --height H` | One object or single-source redraw (not for packs) |
+| General 4:3 pixel canvas | `meowa.py pixel general` | Freer pixel canvas (`standard` or `top-down` view) |
+| Themed pixel asset pack | `meowa.py pixel asset-pack` | Top-down or isometric pack (`1K\|2K`) |
+| Pixel character template reskin | `meowa.py pixel reskin-templates`, `pixel reskin` | 4-direction walk/run reskin (`wuxia_01` 42×42 frames) |
+| Standalone pixelation | `meowa.py pixel pixelate` | Converts existing artwork to a clean pixel grid |
+| Pindou bead art | `meowa.py pixel pindou` | Pixel or HD bead pattern (`source\|52\|78\|104\|custom`) |
+| Discover HD templates | `meowa.py hd templates` | Lists HD character (2×2) and asset-pack (4×4) presets |
+| HD template generation | `meowa.py hd template-generate` | Defaults to `image-2.5`, `standard`, `1K`, `--hd-mode v2` |
+| Freeform general image & GIF | `meowa.py image generate` | `image-2.5` (default), `image-2.6` (supports `--output-format gif`), `nano-banana` |
+
+## Preset-Driven Pixel & HD Generation
+
+Always discover templates first and let the user choose unless already specified:
+
+```bash
+python3 skills/game-assets/meowa.py pixel templates
+python3 skills/game-assets/meowa.py pixel templates --category large
+python3 skills/game-assets/meowa.py hd templates
+```
+
+Generate from a pixel preset (use `--remove-bg none` for large scenes/illustrations):
+
+```bash
+python3 skills/game-assets/meowa.py pixel template-generate \
+  --template <template_id> \
+  --prompt "A readable pixel-art forest potion icon" \
+  --aspect-ratio 1:1 \
+  --output-dir ./outputs/potion
+```
+
+Generate from an HD preset (defaults: `--model image-2.5 --quality standard --resolution 1K --hd-mode v2 --remove-bg standard`):
+
+```bash
+python3 skills/game-assets/meowa.py hd template-generate \
+  --template <template_id> \
+  --prompt "A stylized fantasy ranger character" \
+  --model image-2.5 \
+  --quality detailed \
+  --resolution 2K \
+  --remove-bg standard \
+  --output-dir ./outputs/hd-ranger
+```
+
+- Repeat `--ref <path-or-asset-id>` for visual references.
+- `--hd-mode v2` (default) regenerates every cell of the 2×2 or 4×4 sheet and returns individual assets plus the pack preview; `--hd-mode v1` uses the classic grid-fill path.
+- Image 2.5 and Image 2.6 native background removal (`--remove-bg standard`) is free (`advanced` is unavailable on Image 2.5/2.6).
+
+## General Generation (HD or Pixel Style) & Image 2.6 GIFs
+
+`meowa.py image generate` imposes no preset contract and supports `image-2.5` (default), `image-2.6`, and `nano-banana` (legacy `image-2` maps to `image-2.5`):
+
+```bash
+python3 skills/game-assets/meowa.py image generate \
+  --model image-2.5 \
+  --prompt "Nine distinct pixel-art fantasy props evenly spaced in a 3x3 grid" \
+  --quality standard \
+  --resolution 1K \
+  --aspect-ratio 1:1 \
+  --remove-bg none \
+  --output-dir ./outputs/props
+```
+
+- **Models & aspect ratios:** Image 2.5 / 2.6 support `1K|2K|4K`, `--quality standard|detailed|ultimate`, `--remove-bg none|standard` (free native transparency), and `1:1|3:4|4:3|9:16|16:9`. Nano Banana supports `1K|2K|4K`, 13 aspect ratios (excluding `21:9` / `9:21`), and first 3 reference images free (+1 credit per extra reference).
+- **Pricing check:** Run with `--quote` before submitting (`meowa.py image generate --quote ...`).
+- **Image 2.6 animated GIFs:**
+
+```bash
+python3 skills/game-assets/meowa.py image generate \
+  --model image-2.6 \
+  --output-format gif \
+  --gif-size 512x288 \
+  --frames 9 \
+  --prompt "A glowing crystal floating and pulsing gently" \
+  --output-dir ./outputs/crystal-gif
+```
+
+Default GIF frame size is `256x256` (edges multiples of 16 from 256 to 512), default `--frames 16`, minimum `ceil(655360 / (width * height))`, maximum `16`.
+
+### Image 2.5 / 2.6 Native Transparency Tips
+
+Request free native transparency with `--remove-bg standard` on `image generate`, `tools edit`, `tools clone`, `hd template-generate`, and `ui generate` when producing isolated objects (add e.g. `透明背景，不要投影` to the prompt). Native transparency is best effort; if opaque, no removal charge is added. Inspect alpha before promising transparency.
+
+## Exact-Size, General & Pack Pixel Generation
+
+- **Exact size (one object only, never packs):**
+
+```bash
+python3 skills/game-assets/meowa.py pixel exact-size \
+  --width 48 --height 80 \
+  --prompt "A minimal forest ranger in simple color blocks" \
+  --model nano-banana \
+  --content-mode portrait \
+  --output-dir ./outputs/ranger-48x80
+```
+
+Add `--ref <image>` and `--strong-mode` when redrawing an existing pixelated source. Use `--no-fill-canvas` to preserve margins. Keep `--remove-bg none` during prompt iteration, then run `tools remove-bg` on the approved result.
+
+- **General 4:3 pixel canvas & asset packs:**
+
+```bash
+python3 skills/game-assets/meowa.py pixel general \
+  --prompt "Top-down pixel-art market district with compact stalls" \
+  --view top-down --aspect-ratio 4:3 --remove-bg none --output-dir ./outputs/market
+
+python3 skills/game-assets/meowa.py pixel asset-pack \
+  --prompt "Medieval tavern props and furniture" \
+  --view isometric --resolution 1K --remove-bg none --output-dir ./outputs/tavern-pack
+```
+
+## Pixel Character Template Reskin
+
+```bash
+python3 skills/game-assets/meowa.py pixel reskin-templates
+python3 skills/game-assets/meowa.py pixel reskin \
+  --source ./character.png \
+  --template wuxia_01 \
+  --resolution 1K \
+  --bg-color green \
+  --remove-bg none \
+  --output-dir ./outputs/reskin
+```
+
+Default `wuxia_01` exports 42×42 4-direction walk and run sheets + WebP clips. Base cost is 20 credits (1K) or 30 credits (2K); `--remove-bg standard` adds 10 credits (1K) or 5 credits (2K).
+
+## Standalone Pixelation & Pindou Bead Art
+
+```bash
+python3 skills/game-assets/meowa.py pixel pixelate --source ./art.png --output-dir ./outputs/pixelated
+python3 skills/game-assets/meowa.py pixel pindou --source ./art.png --style-mode pixel --size-mode 52 --output-dir ./outputs/pindou
+```
+
+Pixelate one object at a time; never re-run `pixel pixelate` on outputs already produced by Meowa pixel workflows.
+
+## Validate
+
+Inspect dimensions, alpha channel, integer nearest-neighbor pixel zoom (or smooth HD zoom), and `final_outputs.json` before handoff.
